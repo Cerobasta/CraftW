@@ -10,7 +10,7 @@ local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 
 -- // CONFIGURATION // --
-local BossList = {"Cthulhu", "Herculus", "Hydra"}
+local BossList = {"Cthulhu", "Herculus", "Hydra", "Rex"}
 local TPMethods = {"Above", "Behind", "Below"}
 
 local Settings = {
