@@ -90,13 +90,21 @@ local function triggerRefightVote()
 		end)
 	end
 end
+-- Destroy any old Boss Hub UI before loading the new one
+for _, guiName in ipairs({"CeroBossHubUI", "BossHubGUI"}) do
+	pcall(function()
+		if CoreGui:FindFirstChild(guiName) then CoreGui[guiName]:Destroy() end
+	end)
+	local pGui = LocalPlayer:FindFirstChild("PlayerGui")
+	if pGui and pGui:FindFirstChild(guiName) then pGui[guiName]:Destroy() end
+end
+
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "CeroBossHubUI"
 ScreenGui.ResetOnSpawn = false
 pcall(function() ScreenGui.Parent = CoreGui end)
 if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
--- Draggable Circle Toggle (Matches top-right dark icon style)
 local CircleBtn = Instance.new("TextButton", ScreenGui)
 CircleBtn.Size = UDim2.new(0, 44, 0, 44)
 CircleBtn.Position = UDim2.new(0.08, 0, 0.22, 0)
@@ -112,7 +120,6 @@ local CircleStroke = Instance.new("UIStroke", CircleBtn)
 CircleStroke.Color = Color3.fromRGB(50, 55, 62)
 CircleStroke.Thickness = 2
 
--- Main Wide Hub Frame
 local MainFrame = Instance.new("Frame", ScreenGui)
 MainFrame.Size = UDim2.new(0, 460, 0, 290)
 MainFrame.Position = UDim2.new(0.5, -230, 0.5, -145)
@@ -125,7 +132,6 @@ local MainStroke = Instance.new("UIStroke", MainFrame)
 MainStroke.Color = Color3.fromRGB(42, 46, 52)
 MainStroke.Thickness = 1.5
 
--- Left Sidebar
 local Sidebar = Instance.new("Frame", MainFrame)
 Sidebar.Size = UDim2.new(0, 125, 1, -16)
 Sidebar.Position = UDim2.new(0, 8, 0, 8)
@@ -140,7 +146,6 @@ HubHeader.TextColor3 = Color3.fromRGB(45, 210, 125)
 HubHeader.Font = Enum.Font.GothamBlack
 HubHeader.TextSize = 12
 
--- Right Content Container
 local ContentArea = Instance.new("Frame", MainFrame)
 ContentArea.Size = UDim2.new(1, -149, 1, -16)
 ContentArea.Position = UDim2.new(0, 141, 0, 8)
@@ -192,7 +197,6 @@ local function createTab(name, order)
 	return page
 end
 
--- Modern Toggle Row (Dark Pill + Glowing Green/Red Status Dot)
 local function addToggle(page, labelText, callback)
 	local card = Instance.new("TextButton", page)
 	card.Size = UDim2.new(1, -6, 0, 36)
@@ -225,7 +229,6 @@ local function addToggle(page, labelText, callback)
 	end)
 end
 
--- Modern Action/Cycle Row
 local function addButton(page, initialText, onClick)
 	local card = Instance.new("TextButton", page)
 	card.Size = UDim2.new(1, -6, 0, 36)
@@ -243,7 +246,6 @@ local function addButton(page, initialText, onClick)
 	return card
 end
 
--- Modern Slider Row (Title + Dark Value Badge + Green Fill Bar)
 local function addSlider(page, text, minVal, maxVal, defaultVal, callback)
 	local card = Instance.new("Frame", page)
 	card.Size = UDim2.new(1, -6, 0, 52)
@@ -320,10 +322,10 @@ local AimTab = createTab("Aimbot", 3)
 local SettingsTab = createTab("Offsets", 4)
 
 -- // 1. BOSS FARM TAB // --
-addButton(FarmTab, "Target Boss: " .. Settings.TargetName, function(btn)
+addButton(FarmTab, "Target Boss: " .. Settings.TargetName .. " (1/" .. #BossList .. ")", function(btn)
 	Settings.TargetIndex = (Settings.TargetIndex % #BossList) + 1
 	Settings.TargetName = BossList[Settings.TargetIndex]
-	btn.Text = "  Target Boss: " .. Settings.TargetName
+	btn.Text = "  Target Boss: " .. Settings.TargetName .. " (" .. Settings.TargetIndex .. "/" .. #BossList .. ")"
 end)
 
 addToggle(FarmTab, "Orbit Boss", function(v) Settings.OrbitEnabled = v end)
@@ -444,7 +446,7 @@ RunService.Heartbeat:Connect(function(dt)
 		pcall(function() netReq:FireServer(7, "Melee", 2) end)
 	end
 
-	-- 5. Auto Ready (GuiInset-adjusted tap on PlayerGui.RefightVote.Root.Button)
+	-- 5. Auto Ready
 	if Settings.AutoReadyEnabled and (now - lastReadyFire) >= Settings.ReadyCooldown then
 		lastReadyFire = now
 		triggerRefightVote()
